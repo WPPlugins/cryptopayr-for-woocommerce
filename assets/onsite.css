@@ -1,0 +1,229 @@
+/* CryptoPayr — on-site checkout styles (classic coin picker + pay panel).
+ * Self-contained and theme-neutral; scoped to .cryptopayr-* so it won't touch
+ * the surrounding WooCommerce theme.
+ */
+
+.cryptopayr-fields {
+	margin: 12px 0 4px;
+}
+.cryptopayr-fields-label,
+.cryptopayr-label {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	margin: 10px 0 6px;
+	color: inherit;
+}
+.cryptopayr-fields-note,
+.cryptopayr-note {
+	font-size: 12px;
+	opacity: 0.7;
+	margin: 8px 0 0;
+	line-height: 1.5;
+}
+.cryptopayr-coin,
+.cryptopayr-network {
+	width: 100%;
+	max-width: 420px;
+	padding: 10px 12px;
+	font-size: 15px;
+	border: 1px solid rgba( 128, 128, 128, 0.35 );
+	border-radius: 8px;
+	background: rgba( 128, 128, 128, 0.06 );
+	color: inherit;
+	box-sizing: border-box;
+}
+.cryptopayr-netwrap {
+	margin-top: 10px;
+}
+
+/* Pay panel */
+.cryptopayr-pay {
+	margin: 18px 0;
+}
+.cryptopayr-card {
+	max-width: 440px;
+	margin: 0 auto;
+	padding: 24px;
+	border: 1px solid rgba( 128, 128, 128, 0.25 );
+	border-radius: 14px;
+	background: rgba( 128, 128, 128, 0.04 );
+	text-align: center;
+	box-sizing: border-box;
+}
+.cryptopayr-title {
+	font-size: 19px;
+	font-weight: 700;
+	margin: 0 0 4px;
+}
+.cryptopayr-sub {
+	font-size: 15px;
+	font-weight: 600;
+	opacity: 0.85;
+	margin: 0 0 14px;
+}
+.cryptopayr-timer {
+	display: inline-block;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: rgba( 99, 102, 241, 0.12 );
+	color: #4f46e5;
+	margin-bottom: 16px;
+}
+.cryptopayr-clock {
+	font-variant-numeric: tabular-nums;
+}
+.cryptopayr-qr {
+	width: 200px;
+	height: 200px;
+	margin: 0 auto 18px;
+	padding: 10px;
+	background: #fff;
+	border-radius: 12px;
+	box-sizing: border-box;
+}
+.cryptopayr-qr svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+.cryptopayr-field {
+	text-align: left;
+	margin: 0 0 12px;
+}
+.cryptopayr-field-label {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	opacity: 0.7;
+	margin-bottom: 4px;
+}
+.cryptopayr-copyrow {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+}
+.cryptopayr-code {
+	flex: 1;
+	min-width: 0;
+	padding: 10px 12px;
+	font-size: 13px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	word-break: break-all;
+	border: 1px solid rgba( 128, 128, 128, 0.3 );
+	border-radius: 8px;
+	background: rgba( 128, 128, 128, 0.06 );
+}
+.cryptopayr-copy {
+	flex: 0 0 auto;
+	padding: 0 14px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	border: 1px solid rgba( 128, 128, 128, 0.3 );
+	border-radius: 8px;
+	background: rgba( 128, 128, 128, 0.1 );
+	color: inherit;
+}
+.cryptopayr-copy:hover {
+	background: rgba( 128, 128, 128, 0.18 );
+}
+.cryptopayr-btn {
+	display: block;
+	width: 100%;
+	margin: 14px 0 0;
+	padding: 12px 16px;
+	font-size: 15px;
+	font-weight: 700;
+	cursor: pointer;
+	border: 0;
+	border-radius: 10px;
+	background: #4f46e5;
+	color: #fff;
+}
+.cryptopayr-btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.cryptopayr-btn-alt {
+	background: transparent;
+	color: inherit;
+	border: 1px solid rgba( 128, 128, 128, 0.35 );
+}
+.cryptopayr-link {
+	display: inline-block;
+	margin-top: 14px;
+	font-size: 13px;
+	text-decoration: underline;
+	opacity: 0.8;
+}
+.cryptopayr-status {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	font-size: 14px;
+	margin-top: 16px;
+	opacity: 0.85;
+}
+.cryptopayr-spinner {
+	width: 15px;
+	height: 15px;
+	border: 2px solid rgba( 128, 128, 128, 0.35 );
+	border-top-color: #4f46e5;
+	border-radius: 50%;
+	display: inline-block;
+	animation: cryptopayr-spin 0.7s linear infinite;
+}
+@keyframes cryptopayr-spin {
+	to {
+		transform: rotate( 360deg );
+	}
+}
+.cryptopayr-error {
+	font-size: 13px;
+	color: #c0392b;
+	margin: 8px 0;
+}
+.cryptopayr-partial {
+	margin-top: 14px;
+	text-align: left;
+}
+.cryptopayr-progress {
+	height: 8px;
+	border-radius: 999px;
+	background: rgba( 128, 128, 128, 0.2 );
+	overflow: hidden;
+}
+.cryptopayr-progress-bar {
+	height: 100%;
+	background: #f59e0b;
+	transition: width 0.4s ease;
+}
+.cryptopayr-partial-text {
+	font-size: 13px;
+	margin: 8px 0 0;
+	line-height: 1.5;
+}
+.cryptopayr-state-icon {
+	width: 54px;
+	height: 54px;
+	margin: 0 auto 12px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 26px;
+	color: #fff;
+}
+.cryptopayr-state-icon.ok {
+	background: #16a34a;
+}
+.cryptopayr-state-icon.warn {
+	background: #f59e0b;
+}
+.cryptopayr-pay--done {
+	text-align: center;
+}

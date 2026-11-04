@@ -3,7 +3,7 @@
  * Plugin Name:       CryptoPayr for WooCommerce
  * Plugin URI:        https://cryptopayr.com/plugins
  * Description:       Accept cryptocurrency payments in WooCommerce via CryptoPayr — Bitcoin, Ethereum, stablecoins and 110+ coins. Hosted or on-site QR checkout, signed webhooks. Works with the classic and block-based Cart/Checkout and is HPOS-compatible.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Author:            CryptoPayr
  * Author URI:        https://cryptopayr.com
  * License:           GPLv2 or later
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'CRYPTOPAYR_WC_FILE', __FILE__ );
-define( 'CRYPTOPAYR_WC_VERSION', '1.1.0' );
+define( 'CRYPTOPAYR_WC_VERSION', '1.2.0' );
 
 /**
  * Declare compatibility with High-Performance Order Storage (HPOS) and the

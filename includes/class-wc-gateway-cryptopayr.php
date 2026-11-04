@@ -36,6 +36,8 @@ class WC_Gateway_CryptoPayr extends WC_Payment_Gateway {
 	 * @var string
 	 */
 	public $api_base = '';
+	/** @var bool Complete underpaid orders instead of holding them. */
+	public $complete_underpaid = false;
 
 	/**
 	 * Checkout flow: 'redirect' (hosted) or 'onsite' (embedded).
@@ -62,6 +64,7 @@ class WC_Gateway_CryptoPayr extends WC_Payment_Gateway {
 		$this->description   = $this->get_option( 'description' );
 		$this->api_key       = trim( $this->get_option( 'api_key' ) );
 		$this->api_base      = untrailingslashit( $this->get_option( 'api_base' ) ? $this->get_option( 'api_base' ) : 'https://cryptopayr.com' );
+		$this->complete_underpaid = 'yes' === $this->get_option( 'complete_underpaid', 'no' );
 		$this->checkout_mode = 'onsite' === $this->get_option( 'checkout_mode' ) ? 'onsite' : 'redirect';
 
 		// On-site mode renders its own coin picker on the classic checkout form.
@@ -128,6 +131,14 @@ class WC_Gateway_CryptoPayr extends WC_Payment_Gateway {
 				'default'     => 'https://cryptopayr.com',
 				'desc_tip'    => true,
 				'description' => __( 'Leave as the default unless CryptoPayr support instructs otherwise.', 'cryptopayr-for-woocommerce' ),
+			),
+			'complete_underpaid' => array(
+				'title'       => __( 'Underpaid orders', 'cryptopayr-for-woocommerce' ),
+				'type'        => 'checkbox',
+				'label'       => __( 'Complete orders paid short (within your CryptoPayr underpayment tolerance)', 'cryptopayr-for-woocommerce' ),
+				'default'     => 'no',
+				'description' => __( 'Off: a short payment puts the order on hold with the amount received in a note, so nothing ships until you decide. On: the order completes as if paid in full.', 'cryptopayr-for-woocommerce' ),
+				'desc_tip'    => true,
 			),
 		);
 	}
@@ -472,10 +483,35 @@ class WC_Gateway_CryptoPayr extends WC_Payment_Gateway {
 			$currency_ok = isset( $event['currency'] ) && strtoupper( (string) $event['currency'] ) === strtoupper( $order->get_currency() );
 			$tid         = isset( $event['tid'] ) ? sanitize_text_field( $event['tid'] ) : '';
 
-			if ( $amount_ok && $currency_ok ) {
+			// A payment CryptoPayr accepted under the merchant's underpayment
+			// tolerance still arrives as COMPLETED, with `amount` = the order
+			// total. `underpaid` / `amount_paid` say what really arrived.
+			$underpaid = ! empty( $event['underpaid'] ) && filter_var( $event['underpaid'], FILTER_VALIDATE_BOOLEAN );
+			$paid      = isset( $event['amount_paid'] ) ? (float) $event['amount_paid'] : (float) $order->get_total();
+
+			if ( $amount_ok && $currency_ok && $underpaid && ! $this->complete_underpaid ) {
+				// Hold it once; a re-sent webhook adds nothing.
+				if ( $order->get_meta( '_cryptopayr_underpaid_tid' ) !== $tid ) {
+					$order->update_meta_data( '_cryptopayr_underpaid_tid', $tid );
+					$order->update_meta_data( '_cryptopayr_amount_paid', wc_format_decimal( $paid, 2 ) );
+					$order->save();
+					$order->update_status(
+						'on-hold',
+						/* translators: 1: amount received, 2: order total, 3: currency, 4: CryptoPayr transaction id. */
+						sprintf( __( 'CryptoPayr: paid short. Received %1$s of %2$s %3$s (%4$s). Not completed: collect the rest or refund, then complete the order yourself.', 'cryptopayr-for-woocommerce' ), wc_format_decimal( $paid, 2 ), wc_format_decimal( $order->get_total(), 2 ), $order->get_currency(), $tid )
+					);
+				}
+			} elseif ( $amount_ok && $currency_ok ) {
 				$order->payment_complete( $tid );
-				/* translators: %s: CryptoPayr transaction id. */
-				$order->add_order_note( sprintf( __( 'CryptoPayr payment confirmed (%s).', 'cryptopayr-for-woocommerce' ), $tid ) );
+				if ( $underpaid ) {
+					$order->update_meta_data( '_cryptopayr_amount_paid', wc_format_decimal( $paid, 2 ) );
+					$order->save();
+					/* translators: 1: amount received, 2: order total, 3: currency, 4: CryptoPayr transaction id. */
+					$order->add_order_note( sprintf( __( 'CryptoPayr payment confirmed, paid short: received %1$s of %2$s %3$s (%4$s).', 'cryptopayr-for-woocommerce' ), wc_format_decimal( $paid, 2 ), wc_format_decimal( $order->get_total(), 2 ), $order->get_currency(), $tid ) );
+				} else {
+					/* translators: %s: CryptoPayr transaction id. */
+					$order->add_order_note( sprintf( __( 'CryptoPayr payment confirmed (%s).', 'cryptopayr-for-woocommerce' ), $tid ) );
+				}
 			} else {
 				$order->add_order_note( __( 'CryptoPayr webhook ignored: amount/currency mismatch.', 'cryptopayr-for-woocommerce' ) );
 			}

@@ -4,7 +4,7 @@ Tags: crypto, bitcoin, ethereum, payment gateway, cryptocurrency
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,9 @@ No. Crypto payments are final once confirmed on-chain, which removes card-style 
 Issue a refund from your CryptoPayr dashboard; the customer receives a link to choose a coin and return address for the payout.
 
 == Changelog ==
+
+= 1.2.0 =
+* An order paid short (accepted under your CryptoPayr underpayment tolerance) now goes on hold with the amount received in a note, instead of completing. Turn on "Underpaid orders" in the settings to complete them as before.
 
 = 1.1.0 =
 * New on-site checkout flow: buyers pick a coin & network and pay via an embedded QR code, address, exact amount and countdown on the order-received page — no redirect off your store. The page auto-confirms when the payment lands, with a manual "Check for payment" fallback and underpayment guidance. Selectable per store via the new "Checkout flow" setting; the hosted checkout remains the default. Settlement is unchanged — still the signed webhook.

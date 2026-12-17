@@ -2,9 +2,9 @@
 Contributors: disturbingsilence
 Tags: crypto, bitcoin, ethereum, payment gateway, cryptocurrency
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,8 +40,8 @@ Service provider: CryptoPayr — https://cryptopayr.com
 What is sent and when:
 
 * When a customer places an order and selects CryptoPayr, the plugin sends the order total, the order currency, the WooCommerce order id, and your store's return, cancel and webhook URLs to https://cryptopayr.com/api/v1/payment/create to start a checkout session. Your CryptoPayr secret API key is sent in the request's Authorization header to authenticate your store.
-* In on-site mode the plugin also calls https://cryptopayr.com/api/v1/payment/methods (public, no key) to list the available coins/networks, and — after the customer picks one — https://cryptopayr.com/api/v1/payment/address (authenticated with your API key) to obtain the deposit address and amount to display. The buyer's browser polls https://cryptopayr.com/api/v1/payment/lookup (public, no key) to detect confirmation.
-* CryptoPayr then notifies your store of the payment result by posting a signed webhook back to your site's WooCommerce API endpoint.
+* In on-site mode the plugin also calls https://cryptopayr.com/api/v1/payment/methods to list your available coins/networks, and — after the customer picks one — https://cryptopayr.com/api/v1/payment/address (authenticated with your API key) to obtain the deposit address and amount to display. The buyer's browser polls https://cryptopayr.com/api/v1/payment/lookup (public, no key) to detect confirmation.
+* CryptoPayr then notifies your store of the payment result by posting a signed webhook back to your site's WooCommerce API endpoint. Your store confirms the payment once more with https://cryptopayr.com/api/v1/payment/lookup before it completes the order.
 * This plugin does not transmit customer personal data (name, email, billing or shipping address). Only the amount, currency and order id are sent.
 
 By using this plugin you agree to CryptoPayr's terms and privacy policy:
@@ -81,6 +81,15 @@ No. Crypto payments are final once confirmed on-chain, which removes card-style 
 Issue a refund from your CryptoPayr dashboard; the customer receives a link to choose a coin and return address for the payout.
 
 == Changelog ==
+
+= 1.3.0 =
+* Every payment is confirmed with CryptoPayr once more before the order completes.
+* Repeated or simultaneous webhooks for one payment are handled once. If your store can't handle a webhook right now, it asks for it to be sent again.
+* A refund made in CryptoPayr is noted on the order, and a late webhook can't complete a refunded order.
+* Order notes link to the payment, and to the exchange order when the payment was converted.
+* Clicking "Place order" twice opens one payment, not two.
+* On-site checkout: shows the coins enabled in your account, and offers a new payment when the old one has closed.
+* The method is hidden until an API key is saved.
 
 = 1.2.0 =
 * An order paid short (accepted under your CryptoPayr underpayment tolerance) now goes on hold with the amount received in a note, instead of completing. Turn on "Underpaid orders" in the settings to complete them as before.

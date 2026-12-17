@@ -143,6 +143,11 @@
 	background: #4f46e5;
 	color: #fff;
 }
+a.cryptopayr-btn {
+	box-sizing: border-box;
+	text-align: center;
+	text-decoration: none;
+}
 .cryptopayr-btn:disabled {
 	opacity: 0.55;
 	cursor: default;

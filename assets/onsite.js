@@ -163,6 +163,10 @@
 					renderDone();
 					return;
 				}
+				if ( j && j.success && j.data && 'EXPIRED' === j.data.status ) {
+					renderExpired();
+					return;
+				}
 				if ( j && j.success && j.data && j.data.address ) {
 					renderDeposit( j.data );
 					return;
@@ -423,6 +427,13 @@
 		clearTimers();
 		var c = card();
 		c.appendChild( el( 'div', 'cryptopayr-state-icon warn', '!' ) );
+		if ( cfg.retryUrl ) {
+			c.appendChild( el( 'p', 'cryptopayr-sub', i18n.closed || 'This payment window has closed.' ) );
+			var again = el( 'a', 'cryptopayr-btn', i18n.retry || 'Start a new payment' );
+			again.href = cfg.retryUrl;
+			c.appendChild( again );
+			return;
+		}
 		c.appendChild( el( 'p', 'cryptopayr-sub', i18n.expired || 'This payment window has closed. Please contact the store.' ) );
 	}
 

@@ -38,7 +38,8 @@ final class CryptoPayr_Blocks_Support extends AbstractPaymentMethodType {
 	 * @return bool
 	 */
 	public function is_active() {
-		return ! empty( $this->settings['enabled'] ) && 'yes' === $this->settings['enabled'];
+		return ! empty( $this->settings['enabled'] ) && 'yes' === $this->settings['enabled']
+			&& ! empty( $this->settings['api_key'] ) && '' !== trim( $this->settings['api_key'] );
 	}
 
 	/**

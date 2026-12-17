@@ -3,7 +3,7 @@
  * Plugin Name:       CryptoPayr for WooCommerce
  * Plugin URI:        https://cryptopayr.com/plugins
  * Description:       Accept cryptocurrency payments in WooCommerce via CryptoPayr — Bitcoin, Ethereum, stablecoins and 110+ coins. Hosted or on-site QR checkout, signed webhooks. Works with the classic and block-based Cart/Checkout and is HPOS-compatible.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Author:            CryptoPayr
  * Author URI:        https://cryptopayr.com
  * License:           GPLv2 or later
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'CRYPTOPAYR_WC_FILE', __FILE__ );
-define( 'CRYPTOPAYR_WC_VERSION', '1.2.0' );
+define( 'CRYPTOPAYR_WC_VERSION', '1.3.0' );
 
 /**
  * Declare compatibility with High-Performance Order Storage (HPOS) and the
@@ -162,12 +162,13 @@ function cryptopayr_wc_ajax_mint() {
 	$response = wp_remote_post(
 		$api_base . '/api/v1/payment/address',
 		array(
-			'timeout' => 30,
-			'headers' => array(
+			'timeout'    => 30,
+			'user-agent' => 'CryptoPayr-WooCommerce/' . CRYPTOPAYR_WC_VERSION,
+			'headers'    => array(
 				'Authorization' => 'Bearer ' . $api_key,
 				'Content-Type'  => 'application/json',
 			),
-			'body'    => wp_json_encode(
+			'body'       => wp_json_encode(
 				array(
 					'tid'     => $tid,
 					'coin'    => $coin,
@@ -178,11 +179,18 @@ function cryptopayr_wc_ajax_mint() {
 	);
 
 	if ( is_wp_error( $response ) ) {
-		wp_send_json_error( array( 'message' => $response->get_error_message() ), 502 );
+		wp_send_json_error( array( 'message' => __( 'The payment service could not be reached. Please try again in a moment.', 'cryptopayr-for-woocommerce' ) ), 502 );
 	}
 
 	$code = wp_remote_retrieve_response_code( $response );
 	$data = json_decode( wp_remote_retrieve_body( $response ), true );
+
+	// Already paid, or the payment window closed: the panel shows that instead
+	// of the coin picker.
+	if ( 409 === (int) $code ) {
+		$closed = isset( $data['error'] ) && false !== stripos( (string) $data['error'], 'is completed' ) ? 'COMPLETED' : 'EXPIRED';
+		wp_send_json_success( array( 'status' => $closed ) );
+	}
 
 	if ( $code >= 400 || empty( $data['data']['address'] ) ) {
 		$message = ! empty( $data['error'] ) ? $data['error'] : __( 'Could not prepare the deposit. Please try another coin.', 'cryptopayr-for-woocommerce' );
